@@ -214,6 +214,8 @@ fn collect_orphans() {
     mkproc("800", &["skwd-wall-still", "*", "/w/a.png", "--frame-stream", "1920x1080"], 1051);
     mkproc("900", &["skwd-wall-vk", "--preview-stream", "/w/a.png", "--stream-fd", "3"], 800);
     mkproc("1000", &["skwd-wall-vk", "--preview-stream", "/w/a.png", "--stream-fd", "3"], 1);
+    mkproc("1100", &["/usr/bin/skwd-paper-v2", "serve"], 4321);
+    mkproc("1200", &["/usr/bin/skwd-wall-still", "*", "/w/a.png", "--persist"], 1100);
     mkproc("4321", &["/usr/bin/skwd-walld"], 1);
     mkproc("1051", &["/usr/bin/plasmashell"], 1);
     std::fs::create_dir_all(root.join("not-a-pid")).unwrap();

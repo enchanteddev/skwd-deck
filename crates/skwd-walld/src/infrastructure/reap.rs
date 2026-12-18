@@ -75,7 +75,7 @@ fn read_proc_ppid_args(proc_dir: &std::path::Path) -> Option<(i32, Vec<String>)>
 }
 
 fn collect_reapable_renderers(proc_root: &std::path::Path, owned_dirs: &[String]) -> Vec<i32> {
-    let walld_pids = collect_process_pids(proc_root, "skwd-walld");
+    let mut walld_pids = collect_process_pids(proc_root, "skwd-walld");
     let mut plasma_pids = collect_process_pids(proc_root, "plasmashell");
     let Ok(entries) = std::fs::read_dir(proc_root) else {
         return Vec::new();
@@ -88,6 +88,17 @@ fn collect_reapable_renderers(proc_root: &std::path::Path, owned_dirs: &[String]
             Some((pid, ppid, args))
         })
         .collect();
+    loop {
+        let descendants: Vec<i32> = processes
+            .iter()
+            .filter(|(pid, ppid, _)| walld_pids.contains(ppid) && !walld_pids.contains(pid))
+            .map(|(pid, _, _)| *pid)
+            .collect();
+        if descendants.is_empty() {
+            break;
+        }
+        walld_pids.extend(descendants);
+    }
     let children: Vec<i32> = processes
         .iter()
         .filter(|(_, ppid, _)| plasma_pids.contains(ppid))
